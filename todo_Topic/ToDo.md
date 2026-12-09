@@ -1,3 +1,9 @@
+# ASSEMBLY PROGRAMING
+
+[[Assembly Programming]]
+
+
+
 # C++
 
 cpu affinity
@@ -30,7 +36,12 @@ vksemaphrose
 # Ai
 
 clanker https://en.wikipedia.org/wiki/Clanker
+who to use it as the agent that moniter the CPU uses on the selective  program 
 
+which i am developing 
 
 # Math
 
+# Software
+
+cicd pipeline# 
