@@ -1,33 +1,43 @@
+
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
-echo "🚀 Push Script is Starting..."
+# Always print messages to terminal
+msg() {
+    printf '\n%s\n' "$1"
+}
 
-# Move to the Git repository root
+msg "================================"
+msg "🚀 Push Script is Starting..."
+msg "================================"
+
+# Find Git repository
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
+msg "📂 Repository: $repo_root"
+
 # Check for changes
 if [[ -z "$(git status --porcelain)" ]]; then
-    echo "ℹ️ No changes detected. Nothing to commit or push."
+    msg "ℹ️ No changes detected."
+    msg "✅ Nothing to commit or push."
     exit 0
 fi
 
-echo "📦 Changes detected."
+msg "📦 Changes detected."
+msg "➕ Adding files..."
 
-# Stage all changes
 git add .
 
-# Generate current date and time
 commit_time="$(date '+%m/%d/%Y %-I:%M %p')"
 
-echo "📝 Creating commit..."
-
-# Commit and push
+msg "📝 Creating commit..."
 git commit -m "update ${commit_time}"
 
-echo "⬆️ Pushing to GitHub..."
+msg "⬆️ Pushing to GitHub..."
 git push -u origin HEAD
 
-echo "✅ Successfully committed and pushed!"
+msg "================================"
+msg "✅ Successfully committed and pushed!"
+msg "================================"
 
