@@ -403,3 +403,117 @@ After this, nobody can merge into `main` unless the checks pass.
 - act documentation: https://nektosact.com
 - GitHub Actions documentation: https://docs.github.com/en/actions
 - Workflow syntax reference: https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions
+
+
+This workflow checks a Node.js project's dependencies for known security problems. It runs automatically every Monday and can also be started by hand.
+
+## Name and triggers
+
+```yaml
+name: Dependency audit
+```
+
+The label shown in the Actions tab.
+
+```yaml
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+```
+
+- `schedule` with `cron '0 8 * * 1'` runs it at **08:00 UTC every Monday**. The five fields are minute, hour, day of month, month, day of week (1 = Monday).
+- `workflow_dispatch` adds a manual **Run workflow** button in the Actions tab.
+- There is no `push` trigger, so it never runs on commits. That's deliberate: new vulnerabilities appear over time even when your code doesn't change, so a weekly schedule makes sense.
+
+## Permissions and variables
+
+```yaml
+permissions:
+  contents: read
+```
+
+This limits the workflow's token to read-only access to the repo. It's a security best practice (least privilege), because the job only needs to read code.
+
+```yaml
+env:
+  NODE_VERSION: "24.18.0"
+  PNPM_VERSION: "11.15.1"
+```
+
+Workflow-wide variables holding exact tool versions. Steps below read them with `${{ env.NODE_VERSION }}`. Pinning exact versions keeps runs reproducible.
+
+## The job
+
+```yaml
+jobs:
+  audit:
+    name: Advisories and installed-package integrity
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-22.04' }}
+    timeout-minutes: 15
+```
+
+- `audit` is the job ID, and `name` is the friendly label.
+- `runs-on` uses a **repository variable** `CI_RUNNER` if one is set (for example a self-hosted runner). Otherwise it falls back to `ubuntu-22.04`. `||` means "or".
+- `timeout-minutes: 15` kills the job if it hangs for more than 15 minutes.
+
+## Steps
+
+```yaml
+- uses: actions/checkout@11d5960a...
+```
+
+Downloads the repo. The long string is a **commit SHA** instead of a tag like `@v4`. Pinning to a SHA is a supply-chain safety measure: a tag can be moved to malicious code, but a SHA can't.
+
+```yaml
+- uses: pnpm/action-setup@fc06bc12...
+  with:
+    version: ${{ env.PNPM_VERSION }}
+    dest: ${{ runner.temp }}/setup-pnpm
+```
+
+Installs **pnpm** (a package manager like npm) at the pinned version. `dest` installs it into the runner's temp folder.
+
+```yaml
+- uses: actions/setup-node@49933ea5...
+  with:
+    node-version: ${{ env.NODE_VERSION }}
+    cache: pnpm
+    cache-dependency-path: ui/pnpm-lock.yaml
+```
+
+Installs Node.js at the pinned version. `cache: pnpm` saves downloaded packages between runs, keyed on `ui/pnpm-lock.yaml`, so installs get faster when dependencies haven't changed.
+
+```yaml
+- run: flock "${TMPDIR:-/tmp}/pioneer-pnpm-install.lock" pnpm install --frozen-lockfile
+  working-directory: ui
+```
+
+- `pnpm install --frozen-lockfile` installs the exact versions in the lockfile and **fails if the lockfile is out of date**. It never silently changes versions.
+- `flock ... lock` takes a file lock first, so two jobs sharing the same machine (typical on a self-hosted runner) can't run installs at the same time and corrupt each other.
+- `working-directory: ui` runs the command inside the `ui/` folder, where the Node project lives.
+
+```yaml
+- name: Known advisories in the production dependency tree
+  run: pnpm audit --prod --audit-level high
+  working-directory: ui
+```
+
+Checks the **production** dependencies (`--prod`) against the public vulnerability database. It **fails the job** if it finds any vulnerability rated **high or above**.
+
+```yaml
+- name: Known advisories in the full tree
+  run: pnpm audit --audit-level critical
+  working-directory: ui
+```
+
+Checks **all** dependencies, including dev tools. It is more lenient and fails only on **critical** findings, since dev-only packages aren't shipped to users.
+
+## Summary
+
+Every Monday, or on demand, it installs the UI's dependencies from the lockfile and fails if known vulnerabilities are found. Production code is held to a stricter standard (high+) than dev tooling (critical only). A failed run shows red in the Actions tab, which is your alert.
+
+## Possible improvements
+
+- It only fails on findings and doesn't notify anyone. You may want an email or Slack alert on failure (for example with `if: failure()` and a notify step).
+- `pnpm audit` only covers advisories in the npm registry's database, not other languages.

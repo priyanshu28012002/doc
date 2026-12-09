@@ -41,29 +41,26 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "GitHub Actions.md",
+                "file": "todo_Topic/ToDo.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "GitHub Actions"
+              "title": "ToDo"
             }
-          }
-        ],
-        "currentTab": 2
-      },
-      {
-        "id": "a93a7ae7f099c405",
-        "type": "tabs",
-        "children": [
+          },
           {
-            "id": "34c8adb629a71387",
+            "id": "0a3723d11797a6e6",
             "type": "leaf",
             "state": {
-              "type": "graph",
-              "state": {},
-              "icon": "lucide-git-fork",
-              "title": "Graph view"
+              "type": "markdown",
+              "state": {
+                "file": "CPU + Threadaffinity.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "CPU + Threadaffinity"
             }
           }
         ]
@@ -128,7 +125,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "f4d7316bacd5838d",
@@ -233,8 +231,9 @@
       "bases:Create new base": false
     }
   },
-  "active": "fb0d18aadf326f91",
+  "active": "4504066d8389df38",
   "lastOpenFiles": [
+    "CPU + Threadaffinity.md",
     "todo_Topic/ToDo.md",
     "GitHub Actions.md",
     "Assembly Programming.md",

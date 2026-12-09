@@ -44,4 +44,3 @@ which i am developing
 
 # Software
 
-cicd pipeline# 
