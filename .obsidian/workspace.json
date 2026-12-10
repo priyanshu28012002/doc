@@ -78,7 +78,7 @@
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -245,11 +245,14 @@
       "bases:Create new base": false
     }
   },
-  "active": "4e52d9471c5f9784",
+  "active": "077254174bb9b090",
   "lastOpenFiles": [
+    "setup_cef.sh",
+    "Unconfirmed 279515.crdownload",
+    "SIMD in C++ (Linux).md",
+    "Untitled.md",
     "CPU + Threadaffinity.md",
     "GitHub Actions.md",
-    "SIMD in C++ (Linux).md",
     "todo_Topic/ToDo.md",
     "Untitled",
     "Assembly Programming.md",

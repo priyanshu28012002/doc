@@ -48,3 +48,114 @@ which i am developing
 
 modld
 
+
+
+rate table -> fog
+msgs -> custom message
+mavros -> audo pilot
+guidance -> way point navigation
+
+log arm 64 
+
+vioi safety -> system No use spped aware slam deterministic (Safe landing)
+
+camera -> X
+firmware -> X
+correction ->  
+setup -> X
+website -> X
+analysite -> 
+orbslam3 ->  with out GPS
+fast track -> 
+ros grpc bridge ->
+gui -> 
+drown sitl hil -> 
+mavros bridge -> 
+
+
+sudo nmcli device wifi connect "garudanav" password "garudanav01"
+ 
+
+sudo nmcli connection modify "garudanav" \
+  ipv4.addresses 192.168.10.70/24 \
+  ipv4.gateway 192.168.10.1 \
+  ipv4.dns "8.8.8.8 1.1.1.1" \
+  ipv4.method manual \
+  connection.autoconnect yes
+ 
+
+lager range finder
+
+10 25 30 id lidar hight 
+
+A downward-facing laser rangefinder (time-of-flight LiDAR) [Highlight start]measures real-time height above ground level (AGL) during descent[Highlight end], giving much smoother and more accurate low-altitude readings than a barometer—especially near the ground or in GPS-denied areas.⁠
+
+DIgital alivation model
+
+map 
+
+6 garudanav06 0.27 Stright_Drone  12345
+drown sitl hil  
+
+sudo nmap -sN 192.168.0.*
+
+sudo nmap -sn 192.168.0.0/16
+sudo nmap -sn 192.168.0.0/24
+sudo apt install sshfs
+
+
+ sudo systemctl status garudanav-
+garudanav-bridge.service           garudanav-mavros.service           garudanav-stream-rates.service
+garudanav-camera.service           garudanav-max-performance.service  garudanav-system.service
+
+ros shared memeory IPC 
+
+/etc/garudanav$ cat fastdds-large-image.xml 
+<?xml version="1.0" encoding="UTF-8" ?>
+<dds xmlns="http://www.eprosima.com">
+  <profiles>
+    <transport_descriptors>
+      <transport_descriptor>
+        <transport_id>large_image_shm</transport_id>
+        <type>SHM</type>
+        <segment_size>134217728</segment_size>
+        <maxMessageSize>8388608</maxMessageSize>
+      </transport_descriptor>
+      <transport_descriptor>
+        <transport_id>large_image_udp</transport_id>
+        <type>UDPv4</type>
+        <maxMessageSize>65500</maxMessageSize>
+        <sendBufferSize>16777216</sendBufferSize>
+        <receiveBufferSize>16777216</receiveBufferSize>
+        <interfaceWhiteList>
+          <address>127.0.0.1</address>
+        </interfaceWhiteList>
+      </transport_descriptor>
+    </transport_descriptors>
+    <participant profile_name="large_image_participant" is_default_profile="true">
+      <rtps>
+        <userTransports>
+          <transport_id>large_image_shm</transport_id>
+          <transport_id>large_image_udp</transport_id>
+        </userTransports>
+        <useBuiltinTransports>false</useBuiltinTransports>
+      </rtps>
+    </participant>
+  </profiles>
+</dds>
+s
+
+04
+
+sudo systemctl status garudanav-
+garudanav-bridge.service
+garudanav-camera.service
+garudanav-mavros.service
+garudanav-stream-rates.service
+garudanav-system.service
+
+lloger 
+brige
+mavros
+camera 
+ 
