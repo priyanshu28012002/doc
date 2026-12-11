@@ -159,3 +159,11 @@ brige
 mavros
 camera 
  
+ 
+ make the ctrl + r to get the history of the command but linuted for unlimited we can go with 
+ ctrl + f cpp Project 
+ 
+ install -m 755 build/cm cmake_install.cmake  cmdlog               
+sudo apt install -y fzf
+
+hs() { local c; c=$(tac ~/.command_history.txt | awk '!seen[$0]++' | fzf --height 40% --reverse) && { history -s "$c"; printf '%s\n' "$c"; }; }

@@ -76,9 +76,23 @@
               "icon": "lucide-file",
               "title": "CPU + Threadaffinity"
             }
+          },
+          {
+            "id": "591270a00ef2cc2a",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "How cmdtrail works.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "How cmdtrail works"
+            }
           }
         ],
-        "currentTab": 2
+        "currentTab": 5
       }
     ],
     "direction": "vertical"
@@ -245,15 +259,15 @@
       "bases:Create new base": false
     }
   },
-  "active": "077254174bb9b090",
+  "active": "591270a00ef2cc2a",
   "lastOpenFiles": [
+    "todo_Topic/ToDo.md",
+    "How cmdtrail works.md",
     "setup_cef.sh",
     "Unconfirmed 279515.crdownload",
     "SIMD in C++ (Linux).md",
-    "Untitled.md",
     "CPU + Threadaffinity.md",
     "GitHub Actions.md",
-    "todo_Topic/ToDo.md",
     "Untitled",
     "Assembly Programming.md",
     "push_updates.sh",
