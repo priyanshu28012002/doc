@@ -148,11 +148,15 @@ s
 04
 
 sudo systemctl status garudanav-
+
 garudanav-bridge.service
 garudanav-camera.service
 garudanav-mavros.service
 garudanav-stream-rates.service
 garudanav-system.service
+
+vio
+fast track 
 
 lloger 
 brige
@@ -167,3 +171,15 @@ camera
 sudo apt install -y fzf
 
 hs() { local c; c=$(tac ~/.command_history.txt | awk '!seen[$0]++' | fzf --height 40% --reverse) && { history -s "$c"; printf '%s\n' "$c"; }; }
+
+
+
+jetset pack 6.2.1
+
+gn_setup
+etc/garu
+
+nix  yocto
+hardware watch dog
+time slicing
+same fun call 7ms 12ms

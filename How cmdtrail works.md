@@ -113,3 +113,145 @@ If `fzf` is not installed, Ctrl+F does nothing and the terminal keeps working no
 - Commands typed inside an `ssh` session run on the other machine, so they are logged there only if cmdtrail is installed there too.
 - Bash with `HISTCONTROL=ignorespace` skips commands that start with a space, and with `ignoredups` skips a command repeated twice in a row.
 - Passwords or tokens written in a command line are saved as plain text. Keep the file private.
+
+# hook.sh
+
+`hook.sh` is a script your shell **sources** (loads into itself) when a terminal starts. It is never run as a separate program. That matters because it sets up things that must live inside your shell: a function, a trap and a key binding. A separately run script would set them up in its own process and lose them on exit.
+
+Names below are the ones from your renamed version (`cmdtrail`).
+
+## 1. Where the program is
+
+```bash
+__CMDTRAIL_BIN="${CMDTRAIL_BIN:-$HOME/.local/bin/cmdtrail}"
+```
+
+- This stores the path of the `cmdtrail` program.
+- `${CMDTRAIL_BIN:-...}` means: use the environment variable `CMDTRAIL_BIN` if it's set, otherwise use `~/.local/bin/cmdtrail`.
+- Setting `CMDTRAIL_BIN` lets you test a freshly built binary without installing it.
+- The `__` prefix keeps these names from clashing with your own variables.
+
+## 2. Which shell is running
+
+```bash
+if [ -n "$BASH_VERSION" ]; then
+   ...
+elif [ -n "$ZSH_VERSION" ]; then
+   ...
+fi
+```
+
+Bash sets `BASH_VERSION` and zsh sets `ZSH_VERSION`. Each shell has different hook features, so the file has one section per shell.
+
+## 3. Bash: the logging function
+
+```bash
+__cmdtrail_last_num=""
+__cmdtrail_hook() {
+    local rc=$?
+    local entry num cmd
+    entry=$(HISTTIMEFORMAT= builtin history 1)
+    read -r num cmd <<< "$entry"
+    if [ -n "$cmd" ] && [ "$num" != "$__cmdtrail_last_num" ]; then
+        __cmdtrail_last_num=$num
+        "$__CMDTRAIL_BIN" "$cmd" 2>/dev/null
+    fi
+    return $rc
+}
+```
+
+Line by line:
+
+- **`local rc=$?`:** `$?` is the exit status of your previous command. It's saved first and returned at the end, so the hook doesn't disturb `$?` or prompts that show it.
+- **`builtin history 1`:** asks bash for its most recent history entry, which is the line you just typed. Bash adds a line to its history before running it, which is why this works. `builtin` makes sure your own alias or function named `history` can't interfere.
+- **`HISTTIMEFORMAT=`:** a one-time empty setting for that call, so no timestamp gets added to the output.
+- **Output shape:** the entry looks like `412 ssh user@server`. `read -r num cmd` puts the first word (`412`) in `num` and everything after it in `cmd`.
+- **The `if`:** logs only when there is a command and its history number differs from the last one logged.
+- **`2>/dev/null`:** any error from `cmdtrail` is hidden, so a problem never spams your terminal.
+
+**Why the number check?** Both triggers below can call this function for the same command. The history number is how it knows it has already logged that one. This also explains the `HISTCONTROL` limits:
+
+- With `ignoredups`, a repeated command isn't added to history, so the number doesn't change and it isn't logged.
+- With `ignorespace`, the line isn't added at all, so `history 1` still shows the older entry, which was already logged.
+
+## 4. Bash: when the function is called
+
+**Trigger A: the DEBUG trap (command start)**
+
+```bash
+case $- in *i*) [ -z "$(trap -p DEBUG)" ] && trap '__cmdtrail_hook' DEBUG ;; esac
+```
+
+- **`trap ... DEBUG`:** bash runs the function before every simple command. This is why `ssh`, `vim` or `top` is saved the moment you press Enter, not after they end.
+- **`case $- in *i*)`:** `$-` holds the shell's flags, and `i` means interactive. This stops scripts and non-interactive shells from setting up the trap.
+- **`[ -z "$(trap -p DEBUG)" ]`:** only sets the trap if nobody else already has one. Other tools that use a DEBUG trap (some prompt themes, `bash-preexec`) are left alone, and cmdtrail falls back to Trigger B.
+
+**Trigger B: PROMPT_COMMAND (prompt returns)**
+
+```bash
+case ";${PROMPT_COMMAND};" in
+    *";__cmdtrail_hook;"*) ;;
+    *) PROMPT_COMMAND="__cmdtrail_hook${PROMPT_COMMAND:+;$PROMPT_COMMAND}" ;;
+esac
+```
+
+- `PROMPT_COMMAND` is a command bash runs before each prompt is drawn.
+- The `case` checks whether the hook is already in it, so loading `hook.sh` twice doesn't add it twice. Wrapping the value in `;` makes the match exact.
+- `${PROMPT_COMMAND:+;$PROMPT_COMMAND}` keeps whatever was already there and adds it after the hook.
+
+## 5. Bash: the Ctrl+F search
+
+```bash
+__cmdtrail_search() {
+    local sel
+    sel=$(tac "$HOME/.command_history.txt" 2>/dev/null | awk '!seen[$0]++' |
+          fzf --height 40% --reverse --prompt='history> ' --query="$READLINE_LINE")
+    if [ -n "$sel" ]; then
+        READLINE_LINE=$sel
+        READLINE_POINT=${#sel}
+    fi
+}
+case $- in *i*) bind -x '"\C-f": __cmdtrail_search' ;; esac
+```
+
+- **`tac`:** prints the file bottom to top, so the newest commands come first.
+- **`awk '!seen[$0]++'`:** prints each line only the first time it appears. Since the newest comes first, you see the latest copy of each command and no duplicates.
+- **`fzf`:** shows the list and returns the line you pick. `--height 40%` draws it in the bottom 40% of the terminal, and `--reverse` puts the search box on top. `--query="$READLINE_LINE"` starts with whatever you'd already typed.
+- **`$(...)`:** captures what `fzf` prints into `sel`. The list itself is drawn on the terminal directly, not through the pipe, so it still shows up.
+- **`READLINE_LINE` and `READLINE_POINT`:** these are special variables bash provides inside a `bind -x` function. They are the text on your prompt and the cursor position. Setting them changes your prompt, which is how the command lands there without running.
+- **Pressing Esc or having no `fzf`:** `sel` stays empty, so your prompt is left unchanged. If the history file doesn't exist, the `2>/dev/null` hides the error.
+- **`bind -x '"\C-f": ...'`:** ties Ctrl+F to the function. This replaces Ctrl+F's default job of moving the cursor one character right (the Right arrow still does that).
+
+## 6. Zsh
+
+```bash
+autoload -Uz add-zsh-hook
+__cmdtrail_preexec() { "$__CMDTRAIL_BIN" "$1" 2>/dev/null; }
+add-zsh-hook preexec __cmdtrail_preexec
+```
+
+- zsh has a built-in `preexec` hook that runs just before each command and receives the command line as `$1`. There is no history-number trick needed, and it already fires at command start.
+- The `;` before `}` is the missing character that caused the first syntax error in this file.
+
+The zsh search works the same way, with zsh's own names:
+
+```bash
+zle -N __cmdtrail_search
+bindkey '^F' __cmdtrail_search
+```
+
+- `BUFFER` and `CURSOR` replace `READLINE_LINE` and `READLINE_POINT`.
+- `zle -N` registers the function as a key widget, and `bindkey` ties it to Ctrl+F.
+- `zle reset-prompt` redraws the prompt after `fzf` closes.
+
+## Summary
+
+|Piece|Shell|Purpose|
+|---|---|---|
+|`__cmdtrail_hook`|bash|Logs the newest history entry once|
+|DEBUG trap|bash|Calls the hook at command start|
+|`PROMPT_COMMAND`|bash|Backup call when the prompt returns|
+|`preexec`|zsh|Calls cmdtrail before each command|
+|`__cmdtrail_search` + Ctrl+F|both|`fzf` over the history file, result onto the prompt|
+
+I tested the bash logging (including a long-running command) and the search function with a stand-in for `fzf`. I couldn't test the zsh section or the real `fzf` window on my side, so check those on your machine.

@@ -83,12 +83,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "How cmdtrail works.md",
+                "file": "todo_Topic/ToDo.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "How cmdtrail works"
+              "title": "ToDo"
             }
           }
         ],
@@ -261,8 +261,8 @@
   },
   "active": "591270a00ef2cc2a",
   "lastOpenFiles": [
-    "todo_Topic/ToDo.md",
     "How cmdtrail works.md",
+    "todo_Topic/ToDo.md",
     "setup_cef.sh",
     "Unconfirmed 279515.crdownload",
     "SIMD in C++ (Linux).md",
