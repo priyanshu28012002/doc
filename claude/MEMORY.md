@@ -1,0 +1,2 @@
+- [User: drone onboarding](user-role-drone-onboarding.md) — new at phoqtek; learning GarudaNav ROS stack in phoqtek_ws/src
+- [GarudaNav architecture diagram](garudanav-architecture-diagram.md) — location of data/control-flow Excalidraw + gaps (missing bringup, vio_safety)
