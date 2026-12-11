@@ -155,8 +155,26 @@ garudanav-mavros.service
 garudanav-stream-rates.service
 garudanav-system.service
 
-vio
-fast track 
+vio 
+fast track  asfl gpu  1.7 ghz
+orbslam3  eth cpu  0.8 GHZ 
+vio mav (fake GPS)
+
+sat 
+canera + saterlite 
+light glue 
+super point feature exterction engine
+super glue
+
+
+calubur cam imu calibration ethnix  yocto
+hardware watch dog
+time slicing
+same fun call 7ms 12ms
+tuning alenverance 
+
+cource correction
+viomav
 
 lloger 
 brige
